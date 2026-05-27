@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="专业简历制作、岗位要求识别、智能匹配分析与版本管理工作台"
+    />
+    <title>简历智能优化工作台</title>
+    <link rel="stylesheet" href="src/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+    <script src="src/app.js" defer></script>
+  </head>
+  <body>
+    <div class="photo-backdrop" aria-hidden="true">
+      <figure><img src="assets/background-lake.jpg" alt="" /></figure>
+      <figure><img src="assets/background-bouquet.jpg" alt="" /></figure>
+      <figure><img src="assets/background-roses.jpg" alt="" /></figure>
+    </div>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="简历工作台导航">
+        <div class="brand">
+          <span class="brand-mark">HK</span>
+          <div>
+            <strong>Hello Resume</strong>
+            <small>Kitty 风简历优化</small>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <a href="#builder" class="nav-item active">简历创建</a>
+          <a href="#job-intel" class="nav-item">岗位识别</a>
+          <a href="#role-analysis" class="nav-item">岗位分析</a>
+          <a href="#optimizer" class="nav-item">智能优化</a>
+          <a href="#quality-check" class="nav-item">投递检查</a>
+          <a href="#versions" class="nav-item">版本管理</a>
+          <a href="#security" class="nav-item">数据安全</a>
+        </nav>
+        <div class="privacy-card">
+          <span class="status-dot"></span>
+          <div>
+            <strong>本地优先存储</strong>
+            <p>当前演示默认不上传简历正文，版本保存在你的浏览器中。</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Hello Kitty Style Resume Studio</p>
+            <h1>把每一版简历都打扮得刚刚好。</h1>
+            <p>
+              从行业模板、截图 OCR、岗位关键词抽取，到匹配度评分、经历重写建议和多版本保存，
+              一站式完成面向不同公司的定制化简历优化。
+            </p>
+            <div class="hero-actions">
+              <button class="primary-action" type="button" data-scroll-target="job-intel">上传岗位截图</button>
+              <button class="ghost-action" type="button" data-scroll-target="builder">编辑简历</button>
+            </div>
+          </div>
+          <div class="kitty-stage" aria-hidden="true">
+            <div class="kitty-mascot">
+              <span class="kitty-ear left"></span>
+              <span class="kitty-ear right"></span>
+              <span class="kitty-bow">
+                <i></i>
+              </span>
+              <span class="kitty-eye left"></span>
+              <span class="kitty-eye right"></span>
+              <span class="kitty-nose"></span>
+              <span class="kitty-whisker w1"></span>
+              <span class="kitty-whisker w2"></span>
+              <span class="kitty-whisker w3"></span>
+              <span class="kitty-whisker w4"></span>
+            </div>
+            <div class="kitty-caption">Resume helper</div>
+          </div>
+        </section>
+
+        <section class="photo-gallery" aria-label="照片背景展示">
+          <figure class="photo-frame large">
+            <img src="assets/background-lake.jpg" alt="湖边长椅照片" />
+          </figure>
+          <figure class="photo-frame">
+            <img src="assets/background-bouquet.jpg" alt="橙色花束照片" />
+          </figure>
+          <figure class="photo-frame">
+            <img src="assets/background-roses.jpg" alt="玫瑰花墙照片" />
+          </figure>
+        </section>
+
+        <section class="metrics-strip" aria-label="当前匹配概览">
+          <div>
+            <small>岗位匹配度</small>
+            <strong id="matchScore">72%</strong>
+          </div>
+          <div>
+            <small>已命中关键词</small>
+            <strong id="keywordCount">0</strong>
+          </div>
+          <div>
+            <small>待优化项</small>
+            <strong id="todoCount">0</strong>
+          </div>
+          <div>
+            <small>简历版本</small>
+            <strong id="versionCount">0</strong>
+          </div>
+        </section>
+
+        <div class="action-status" id="actionStatus" role="status" aria-live="polite">工作台已就绪</div>
+
+        <section id="builder" class="panel resume-grid">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Resume Builder</p>
+              <h2>简历创建模块</h2>
+            </div>
+            <div class="template-tabs" role="tablist" aria-label="行业模板">
+              <button class="template-tab active" type="button" data-template="tech">互联网技术</button>
+              <button class="template-tab" type="button" data-template="finance">金融风控</button>
+              <button class="template-tab" type="button" data-template="marketing">市场增长</button>
+              <button class="template-tab" type="button" data-template="consulting">咨询项目</button>
+            </div>
+          </div>
+
+          <form class="resume-form" id="resumeForm">
+            <div class="photo-upload full-row">
+              <div class="id-photo-preview" id="idPhotoPreview">
+                <span>证件照</span>
+              </div>
+              <div class="photo-upload-controls">
+                <label>
+                  上传证件照
+                  <input id="idPhotoInput" type="file" accept="image/*" />
+                </label>
+                <div class="photo-actions">
+                  <button id="removeIdPhoto" class="ghost-action" type="button">移除照片</button>
+                </div>
+              </div>
+            </div>
+            <label>
+              姓名与定位
+              <input id="name" type="text" autocomplete="name" />
+            </label>
+            <label>
+              联系方式
+              <input id="contact" type="text" />
+            </label>
+            <label class="full-row">
+              个人摘要
+              <textarea id="summary" rows="4"></textarea>
+            </label>
+            <label class="full-row">
+              教育背景
+              <textarea id="education" rows="4"></textarea>
+            </label>
+            <label class="full-row">
+              工作经历
+              <textarea id="experience" rows="8"></textarea>
+            </label>
+            <label class="full-row">
+              技能特长
+              <textarea id="skills" rows="5"></textarea>
+            </label>
+          </form>
+
+          <article class="resume-preview" aria-label="简历预览">
+            <div class="preview-paper" id="resumePreview"></div>
+          </article>
+        </section>
+
+        <section id="job-intel" class="panel two-column">
+          <div>
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Job Requirement Intelligence</p>
+                <h2>岗位要求智能识别</h2>
+              </div>
+            </div>
+            <div class="upload-zone" id="uploadZone">
+              <input id="screenshotInput" type="file" accept="image/*" />
+              <div class="upload-icon">OCR</div>
+              <strong>拖入或选择招聘截图</strong>
+              <span>支持 PNG、JPG、WebP；自动识别失败时可直接粘贴岗位描述。</span>
+            </div>
+            <div class="ocr-toolbar">
+              <button id="runOcr" class="secondary-action" type="button">识别截图文字</button>
+              <span id="ocrStatus">等待上传截图</span>
+            </div>
+            <img id="screenshotPreview" class="screenshot-preview" alt="岗位截图预览" hidden />
+          </div>
+
+          <div class="job-text-box">
+            <label>
+              岗位描述与要求
+              <textarea id="jobText" rows="13"></textarea>
+            </label>
+            <div class="job-actions">
+              <button id="analyzeJob" class="primary-action" type="button">提取岗位关键要求</button>
+              <button id="loadSampleJob" class="ghost-action" type="button">填入示例 JD</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="role-analysis" class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Role Skill Map</p>
+              <h2>岗位技能与前景分析</h2>
+            </div>
+            <div class="role-picker">
+              <label>
+                岗位方向
+                <select id="roleSelect">
+                  <option value="auto">根据 JD 自动判断</option>
+                  <option value="frontend">前端工程师</option>
+                  <option value="data">数据分析师</option>
+                  <option value="product">产品经理</option>
+                  <option value="risk">风控策略分析师</option>
+                  <option value="growth">增长营销经理</option>
+                  <option value="consulting">管理咨询顾问</option>
+                  <option value="general">通用岗位</option>
+                </select>
+              </label>
+              <button id="analyzeRole" class="primary-action" type="button">分析岗位技能</button>
+            </div>
+          </div>
+
+          <div class="role-analysis-grid">
+            <article class="role-card">
+              <h3>岗位定位</h3>
+              <p id="rolePositioning">粘贴或识别岗位 JD 后，将自动总结岗位核心定位、业务场景和能力重心。</p>
+            </article>
+            <article class="role-card">
+              <h3>硬技能要求</h3>
+              <div class="skill-list" id="hardSkillList"></div>
+            </article>
+            <article class="role-card">
+              <h3>软技能与业务能力</h3>
+              <div class="skill-list" id="softSkillList"></div>
+            </article>
+            <article class="role-card">
+              <h3>工具与作品集</h3>
+              <div class="skill-list" id="toolList"></div>
+            </article>
+            <article class="role-card wide-role">
+              <h3>发展方向与岗位前景</h3>
+              <div class="prospect-list" id="prospectList"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="optimizer" class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Optimization Engine</p>
+              <h2>简历智能优化引擎</h2>
+            </div>
+            <div class="optimizer-actions">
+              <button id="optimizeResume" class="secondary-action" type="button">生成优化建议</button>
+              <button id="generateOptimizedResume" class="primary-action" type="button">一键生成优化版简历</button>
+            </div>
+          </div>
+
+          <div class="analysis-layout">
+            <article class="score-card">
+              <div class="score-ring" id="scoreRing" style="--score: 72">
+                <span id="scoreValue">72%</span>
+              </div>
+              <h3>整体匹配度</h3>
+              <p id="scoreSummary">上传岗位要求后，将从关键词、技能、经历表达和任职资格四个维度评分。</p>
+            </article>
+
+            <article class="insight-card">
+              <h3>岗位关键词</h3>
+              <div class="tag-cloud" id="keywordTags"></div>
+            </article>
+
+            <article class="insight-card">
+              <h3>技能需求</h3>
+              <div class="tag-cloud" id="skillTags"></div>
+            </article>
+
+            <article class="insight-card wide">
+              <h3>优化建议</h3>
+              <div class="suggestions" id="suggestions"></div>
+            </article>
+          </div>
+
+          <article class="optimized-draft" id="optimizedDraftPanel">
+            <div class="draft-heading">
+              <div>
+                <p class="eyebrow">Optimized Resume Draft</p>
+                <h3>自动生成的优化版简历</h3>
+              </div>
+              <div class="draft-actions">
+                <button id="applyOptimizedResume" class="primary-action" type="button">应用到简历编辑区</button>
+                <button id="saveOptimizedVersion" class="secondary-action" type="button">保存为新版本</button>
+              </div>
+            </div>
+            <div class="draft-grid">
+              <section>
+                <h4>优化后个人摘要</h4>
+                <p id="optimizedSummary">点击“一键生成优化版简历”后，这里会生成更贴合岗位的摘要。</p>
+              </section>
+              <section>
+                <h4>优化后工作经历</h4>
+                <p id="optimizedExperience">系统会根据岗位要求重排关键词、强化职责表达和成果呈现。</p>
+              </section>
+              <section>
+                <h4>优化后技能特长</h4>
+                <p id="optimizedSkills">技能会按岗位相关性重新排序，并补充 JD 中高频要求。</p>
+              </section>
+            </div>
+          </article>
+        </section>
+
+        <section id="quality-check" class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Resume Quality Check</p>
+              <h2>简历完整度与投递检查</h2>
+            </div>
+            <button id="runQualityCheck" class="primary-action" type="button">检查简历质量</button>
+          </div>
+          <div class="quality-grid">
+            <article class="quality-card">
+              <h3>完整度评分</h3>
+              <strong id="qualityScore">待检查</strong>
+              <p id="qualitySummary">检查联系方式、摘要、教育、经历、技能、证件照和量化成果是否完整。</p>
+            </article>
+            <article class="quality-card wide-quality">
+              <h3>待补充清单</h3>
+              <div class="suggestions" id="qualityTodos"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="versions" class="panel two-column">
+          <div>
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Version Control</p>
+                <h2>简历版本管理</h2>
+              </div>
+            </div>
+            <div class="version-controls">
+              <input id="versionName" type="text" placeholder="例如：字节-产品数据分析师-中文简历" />
+              <button id="saveVersion" class="primary-action" type="button">保存当前版本</button>
+              <button id="exportVersion" class="secondary-action" type="button">导出 JSON</button>
+              <button id="printResume" class="secondary-action" type="button">打印 / 导出 PDF</button>
+            </div>
+            <div class="version-list" id="versionList"></div>
+          </div>
+          <div class="security-panel" id="security">
+            <p class="eyebrow">Security</p>
+            <h2>用户数据安全保障</h2>
+            <ul class="security-list">
+              <li><strong>本地加密思路：</strong>生产环境可接入 WebCrypto，对简历正文进行端侧加密后再同步。</li>
+              <li><strong>最小化采集：</strong>岗位分析只需要简历内容和 JD 文本，不要求身份证、薪资流水等敏感材料。</li>
+              <li><strong>权限隔离：</strong>版本、截图、分析结果按用户空间隔离，后台接口需启用访问令牌与审计日志。</li>
+              <li><strong>可撤回：</strong>用户可一键清除浏览器中的简历版本与岗位识别缓存。</li>
+            </ul>
+            <button id="clearData" class="danger-action" type="button">清除本地数据</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
